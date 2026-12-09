@@ -1652,7 +1652,7 @@ function script(r){const b=r.r1,st=r.style,info=STY[st],p=progress(r);
 /* 共用資料層 */
 const LS='napa_swing_records',OPS='__ops__';
 let bc=null;try{bc=new BroadcastChannel('napa_swing')}catch(e){}
-let SYNC='';try{SYNC=localStorage.getItem('napa_sync_url')||''}catch(e){}
+let SYNC=(new URLSearchParams(location.search).get('sync')||'').trim();try{if(/^https:\/\/script\.google(usercontent)?\.com\//.test(SYNC))localStorage.setItem('napa_sync_url',SYNC);else SYNC=localStorage.getItem('napa_sync_url')||''}catch(e){}
 let lastUpd=0,syncOk=false;
 const Store={
   all(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}},
@@ -1761,7 +1761,7 @@ function renderCardView(r){
   const s=statusOf(r),sc=script(r),info=STY[r.style],secsLine=r.secs?`輸入用時 ${r.secs} 秒`:'';
   const items=[[`入門組合：${info.pad}＋練習球＋握把布`,RULES.entry,true],[`高階拍（${info.dir}）`,RULES.pro,true],...Object.keys(STY).filter(k=>k!==r.style).map(k=>[`其他拍型：${STY[k].pad}`,RULES.entry,false]),['只買耗材（球、握把布）',350,false]];
   const defIdx=r.mode==='p'?1:0;
-  const custURL=CFG.CUSTOMER_URL?CFG.CUSTOMER_URL+'?d='+enc(pack(r)):'';
+  const custURL=CFG.CUSTOMER_URL?CFG.CUSTOMER_URL+'?d='+enc(pack(r))+(SYNC?'&sync='+encodeURIComponent(SYNC):''):'';
   $('#detail').innerHTML=`<div class="detail">
     <div class="dh"><div class="who">${esc(r.nick||'球友')}<small>${r.id}・${ago(r.t)}・${r.mode==='p'?'球友（挑戰賽）':'第一次玩・不打分數'}${secsLine?'・'+secsLine:''}</small></div>
       <div class="row">${r.claimed?`<span class="tag">✓ 已 LINE 領卡・已同意資料使用</span>`:'<span class="tag gray">顧客尚未領卡</span>'}${r.minor?`<span class="tag ball">未滿 18${r.guardian?'・家長已同意':''}</span>`:''}</div></div>
